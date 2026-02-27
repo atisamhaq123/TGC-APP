@@ -14,16 +14,20 @@ const MAX_TIMERS = 6;
 let timers = {};
 
 function calculateRemaining(timer) {
-    if (timer.status !== "running") return timer.remaining;
+    if (timer.status !== "running" && timer.status !== "overtime") {
+        return timer.remaining;
+    }
 
     const now = Date.now();
     const elapsed = Math.floor((now - timer.startedAt) / 1000);
+
     const remaining = timer.remaining - elapsed;
 
-    if (remaining <= 0) {
+    // If crossed zero and not yet marked overtime
+    if (remaining <= 0 && timer.status === "running") {
         timer.status = "overtime";
         timer.overtime = true;
-        return remaining;
+        console.log("....")
     }
 
     return remaining;
@@ -31,7 +35,7 @@ function calculateRemaining(timer) {
 
 setInterval(() => {
     Object.values(timers).forEach(timer => {
-        if (timer.status === "running") {
+        if (timer.status === "running" || timer.status === "overtime") {
             const remaining = calculateRemaining(timer);
             io.to(timer.id).emit("tick", { ...timer, remaining });
         }
@@ -82,7 +86,7 @@ io.on("connection", socket => {
 
     socket.on("stopTimer", id => {
         const timer = timers[id];
-        if (!timer || timer.status !== "running") return;
+        if (!timer || (timer.status !== "running" && timer.status !== "overtime")) return;
 
         timer.remaining = calculateRemaining(timer);
         timer.status = "stopped";
@@ -115,7 +119,7 @@ io.on("connection", socket => {
 
     socket.on("stopAllTimers", () => {
         Object.values(timers).forEach(timer => {
-            if (timer.status === "running") {
+            if (timer.status === "running" || timer.status === "overtime") {
                 timer.remaining = calculateRemaining(timer);
                 timer.status = "stopped";
                 timer.startedAt = null;
