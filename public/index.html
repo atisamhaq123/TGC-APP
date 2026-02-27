@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>TCG Event Timer Admin</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-dark text-white p-4">
+
+<div class="container">
+
+    <!-- Super Control Box -->
+    <div class="d-flex justify-content-between mb-4">
+        <div class="border p-3 square-box">
+            <h5>Super Control</h5>
+            <button class="btn btn-success m-1" onclick="startAll()">Start All</button>
+            <button class="btn btn-warning m-1" onclick="stopAll()">Stop All</button>
+            <button class="btn btn-danger m-1" onclick="resetAll()">Reset All</button>
+        </div>
+
+        <div class="border p-3 square-box text-center">
+            <button class="btn btn-primary btn-lg" onclick="createTimer()">+</button>
+        </div>
+    </div>
+
+    <div id="timers" class="row"></div>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+
+async function createTimer() {
+    const title = prompt("Timer Title:");
+    const logoUrl = prompt("Logo URL:");
+    const duration = parseInt(prompt("Duration in seconds:"), 10);
+
+    const res = await fetch("/create-timer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title, logoUrl, duration })
+    });
+
+    const timer = await res.json();
+    addTimerCard(timer);
+}
+
+function addTimerCard(timer) {
+    const div = document.createElement("div");
+    div.className = "col-md-4 mb-3";
+    div.innerHTML = `
+        <div class="card bg-secondary text-white p-3">
+            <img src="${timer.logoUrl}" height="50"/>
+            <h5>${timer.title}</h5>
+            <p>URL: <a target="_blank" href="/timer.html?id=${timer.id}">Open</a></p>
+            <button class="btn btn-success btn-sm" onclick="socket.emit('startTimer','${timer.id}')">Start</button>
+            <button class="btn btn-warning btn-sm" onclick="socket.emit('stopTimer','${timer.id}')">Stop</button>
+            <button class="btn btn-danger btn-sm" onclick="socket.emit('resetTimer','${timer.id}')">Reset</button>
+        </div>
+    `;
+    document.getElementById("timers").appendChild(div);
+}
+
+function startAll(){ socket.emit("startAllTimers"); }
+function stopAll(){ socket.emit("stopAllTimers"); }
+function resetAll(){ socket.emit("resetAllTimers"); }
+
+</script>
+
+<style>
+.square-box {
+    width: 250px;
+    height: 180px;
+}
+</style>
+
+</body>
+</html>
