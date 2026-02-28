@@ -12,16 +12,13 @@
     <div class="container">
 
         <!-- Super Control Box -->
-        <div class="d-flex justify-content-between mb-4">
-            <div class="border p-3 square-box">
+        <div class="d-flex justify-content-between mb-4 col-12">
+            <div class="border p-3 square-box mx-auto">
                 <h5>Super Control</h5>
                 <button class="btn btn-success m-1" onclick="startAll()">Start All</button>
                 <button class="btn btn-warning m-1" onclick="stopAll()">Stop All</button>
                 <button class="btn btn-danger m-1" onclick="resetAll()">Reset All</button>
-            </div>
-
-            <div class="border p-3 square-box text-center">
-                <button class="btn btn-primary btn-lg" onclick="createTimer()">+</button>
+                <button class="btn btn-primary" onclick="createTimer()">Add timer</button>
             </div>
         </div>
 
@@ -51,7 +48,7 @@
         function addTimerCard(timer) {
             if (!timer.error) {
                 const div = document.createElement("div");
-                div.className = "col-md-4 mb-3";
+                div.className = "col-lg-4 mb-3 col-sm-12";
 
                 const totalSeconds = timer.duration || 0;
                 const minutes = Math.floor(totalSeconds / 60);
@@ -82,7 +79,14 @@
                         </button>
                     </div>
 
-                    <p>URL: <a target="_blank" href="/timer.html?id=${timer.id}">Open</a></p>
+                    <p>URL: <a class="url" target="_blank" href="/timer.html?id=${timer.id}">Open <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
+                        xmlns="http://www.w3.org/2000/svg">
+                    <path d="M5 19L19 5M19 5H9M19 5V15"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"/>
+                    </svg></a></p>
 
                     <!-- Time Input -->
                     <div class="d-flex justify-content-center align-items-center mb-2">
@@ -96,17 +100,18 @@
 
                         <input type="number" min="0" max="59"
                             id="sec-${timer.id}"
-                            value="${seconds.toString().padStart(2,'0')}"
+                            value="${seconds.toString().padStart(2, '0')}"
                             class="form-control form-control-sm w-25 ms-1"
                             placeholder="SS">
                     </div>
-
-                    <button class="btn btn-info btn-sm m-1"
+                    <div class="w-100">
+                    <button class="btn btn-info btn-sm m-1 w-50 mx-auto font-500"
                         onclick="setTimer('${timer.id}')">
                         Set Timer
                     </button>
+                    </div>
 
-                    <div class="mt-2">
+                    <div class="mt-2 bold-buttons">
                         <button class="btn btn-success btn-sm m-1"
                             onclick="socket.emit('startTimer','${timer.id}')">
                             Start
@@ -177,7 +182,7 @@
 
             // Keep values formatted
             minInput.value = minutes;
-            secInput.value = seconds.toString().padStart(2,'0');
+            secInput.value = seconds.toString().padStart(2, '0');
         }
 
         function editTitle(id) {
@@ -215,13 +220,6 @@
         function resetAll() { socket.emit("resetAllTimers"); }
 
     </script>
-
-    <style>
-        .square-box {
-            width: 250px;
-            height: 180px;
-        }
-    </style>
 
 </body>
 
