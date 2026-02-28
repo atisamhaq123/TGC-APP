@@ -53,24 +53,57 @@
                 const div = document.createElement("div");
                 div.className = "col-md-4 mb-3";
                 div.innerHTML = `
-                 <div class="card bg-secondary text-white p-3 text-center position-relative">
-        
-                <!-- Delete Button -->
-                <button 
-                    class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2"
-                    onclick="deleteTimer('${timer.id}', this)">
-                    −
-                </button>
+                <div class="card bg-secondary text-white p-3 text-center position-relative">
 
-                <img src="${timer.logoUrl}" height="50" class="mx-auto logo"/>
-                <h5>${timer.title}</h5>
-                <p>URL: <a target="_blank" href="/timer.html?id=${timer.id}">Open</a></p>
+                    <!-- Delete Button -->
+                    <button 
+                        class="btn btn-danger btn-sm position-absolute top-0 end-0 m-2"
+                        onclick="deleteTimer('${timer.id}', this)">
+                        −
+                    </button>
 
-                <button class="btn btn-success btn-sm m-1" onclick="socket.emit('startTimer','${timer.id}')">Start</button>
-                <button class="btn btn-warning btn-sm m-1" onclick="socket.emit('stopTimer','${timer.id}')">Stop</button>
-                <button class="btn btn-danger btn-sm m-1" onclick="socket.emit('resetTimer','${timer.id}')">Reset</button>
+                    <img src="${timer.logoUrl}" height="50" class="mx-auto logo"/>
+                    <h5>${timer.title}</h5>
+                    <p>URL: <a target="_blank" href="/timer.html?id=${timer.id}">Open</a></p>
+
+                    <!-- Time Input -->
+                    <div class="d-flex justify-content-center align-items-center mb-2">
+                        <input type="number" min="0" max="999"
+                            id="min-${timer.id}"
+                            class="form-control form-control-sm w-25 me-1"
+                            placeholder="MM">
+
+                        <span>:</span>
+
+                        <input type="number" min="0" max="59"
+                            id="sec-${timer.id}"
+                            class="form-control form-control-sm w-25 ms-1"
+                            placeholder="SS">
                     </div>
-                 `;
+
+                    <button class="btn btn-info btn-sm m-1"
+                        onclick="setTimer('${timer.id}')">
+                        Set Timer
+                    </button>
+
+                    <div class="mt-2">
+                        <button class="btn btn-success btn-sm m-1"
+                            onclick="socket.emit('startTimer','${timer.id}')">
+                            Start
+                        </button>
+
+                        <button class="btn btn-warning btn-sm m-1"
+                            onclick="socket.emit('stopTimer','${timer.id}')">
+                            Stop
+                        </button>
+
+                        <button class="btn btn-danger btn-sm m-1"
+                            onclick="socket.emit('resetTimer','${timer.id}')">
+                            Reset
+                        </button>
+                    </div>
+
+                </div>`;
                 document.getElementById("timers").appendChild(div);
             }
             else {
@@ -91,6 +124,40 @@
             if (cardColumn) {
                 cardColumn.remove();
             }
+        }
+
+        function setTimer(id) {
+            const minInput = document.getElementById(`min-${id}`);
+            const secInput = document.getElementById(`sec-${id}`);
+
+            let minutes = parseInt(minInput.value) || 0;
+            let seconds = parseInt(secInput.value) || 0;
+
+            // Validation
+            if (seconds > 59) {
+                alert("Seconds must be between 0-59");
+                return;
+            }
+
+            if (minutes < 0 || seconds < 0) {
+                alert("Invalid time value");
+                return;
+            }
+
+            if (minutes === 0 && seconds === 0) {
+                alert("Timer must be greater than 0");
+                return;
+            }
+
+            socket.emit("setTimer", {
+                id,
+                minutes,
+                seconds
+            });
+
+            // Clear inputs after setting
+            minInput.value = "";
+            secInput.value = "";
         }
 
         function startAll() { socket.emit("startAllTimers"); }

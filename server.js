@@ -106,6 +106,25 @@ io.on("connection", socket => {
         io.to(id).emit("sync", timer);
     });
 
+    socket.on("setTimer", ({ id, minutes, seconds }) => {
+        const timer = timers[id];
+        if (!timer) return;
+
+        const totalSeconds = (parseInt(minutes) || 0) * 60 + (parseInt(seconds) || 0);
+
+        // Prevent invalid values
+        if (totalSeconds <= 0) return;
+
+        // Reset timer safely
+        timer.duration = totalSeconds;
+        timer.remaining = totalSeconds;
+        timer.status = "stopped";
+        timer.startedAt = null;
+        timer.overtime = false;
+
+        io.to(id).emit("sync", timer);
+    });
+
     socket.on("deleteTimer", (id) => {
         const timer = timers[id];
         if (!timer) return;
