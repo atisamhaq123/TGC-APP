@@ -52,6 +52,11 @@
             if (!timer.error) {
                 const div = document.createElement("div");
                 div.className = "col-md-4 mb-3";
+
+                const totalSeconds = timer.duration || 0;
+                const minutes = Math.floor(totalSeconds / 60);
+                const seconds = totalSeconds % 60;
+
                 div.innerHTML = `
                 <div class="card bg-secondary text-white p-3 text-center position-relative">
 
@@ -83,6 +88,7 @@
                     <div class="d-flex justify-content-center align-items-center mb-2">
                         <input type="number" min="0" max="999"
                             id="min-${timer.id}"
+                            value="${minutes}"
                             class="form-control form-control-sm w-25 me-1"
                             placeholder="MM">
 
@@ -90,6 +96,7 @@
 
                         <input type="number" min="0" max="59"
                             id="sec-${timer.id}"
+                            value="${seconds.toString().padStart(2,'0')}"
                             class="form-control form-control-sm w-25 ms-1"
                             placeholder="SS">
                     </div>
@@ -168,9 +175,9 @@
                 seconds
             });
 
-            // Clear inputs after setting
-            minInput.value = "";
-            secInput.value = "";
+            // Keep values formatted
+            minInput.value = minutes;
+            secInput.value = seconds.toString().padStart(2,'0');
         }
 
         function editTitle(id) {
