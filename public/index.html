@@ -35,8 +35,8 @@
 
         async function createTimer() {
             const title = prompt("Timer Title:");
-            const logoUrl = prompt("Logo URL:");
-            const duration = parseInt(prompt("Duration in seconds:"), 10);
+            const logoUrl = "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTWBuB632p-BzikvlVaPUTEubUuieUuoFM2TQ&s";
+            const duration = 5;
 
             const res = await fetch("/create-timer", {
                 method: "POST",
@@ -62,8 +62,21 @@
                         −
                     </button>
 
-                    <img src="${timer.logoUrl}" height="50" class="mx-auto logo"/>
-                    <h5>${timer.title}</h5>
+                    <img src="${timer.logoUrl}" height="50" class="mx-auto logo" id="logo-${timer.id}"/>
+                    <h5 id="title-${timer.id}">${timer.title}</h5>
+
+                    <div class="mb-2">
+                        <button class="btn btn-outline-light btn-sm m-1"
+                            onclick="editTitle('${timer.id}')">
+                            Edit Title
+                        </button>
+
+                        <button class="btn btn-outline-light btn-sm m-1"
+                            onclick="editLogo('${timer.id}')">
+                            Edit Logo
+                        </button>
+                    </div>
+
                     <p>URL: <a target="_blank" href="/timer.html?id=${timer.id}">Open</a></p>
 
                     <!-- Time Input -->
@@ -158,6 +171,36 @@
             // Clear inputs after setting
             minInput.value = "";
             secInput.value = "";
+        }
+
+        function editTitle(id) {
+            const currentTitle = document.getElementById(`title-${id}`).innerText;
+            const newTitle = prompt("Enter new title:", currentTitle);
+
+            if (!newTitle || newTitle.trim() === "") return;
+
+            socket.emit("updateTimerMeta", {
+                id,
+                title: newTitle.trim()
+            });
+
+            // Update immediately in admin UI
+            document.getElementById(`title-${id}`).innerText = newTitle.trim();
+        }
+
+        function editLogo(id) {
+            const currentLogo = document.getElementById(`logo-${id}`).src;
+            const newLogo = prompt("Enter new logo image URL:", currentLogo);
+
+            if (!newLogo || newLogo.trim() === "") return;
+
+            socket.emit("updateTimerMeta", {
+                id,
+                logoUrl: newLogo.trim()
+            });
+
+            // Update immediately in admin UI
+            document.getElementById(`logo-${id}`).src = newLogo.trim();
         }
 
         function startAll() { socket.emit("startAllTimers"); }

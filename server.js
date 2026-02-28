@@ -147,6 +147,22 @@ io.on("connection", socket => {
         delete timers[id];
     });
 
+    socket.on("updateTimerMeta", ({ id, title, logoUrl }) => {
+        const timer = timers[id];
+        if (!timer) return;
+
+        if (typeof title === "string" && title.trim() !== "") {
+            timer.title = title.trim();
+        }
+
+        if (typeof logoUrl === "string" && logoUrl.trim() !== "") {
+            timer.logoUrl = logoUrl.trim();
+        }
+
+        // Sync to all viewers
+        io.to(id).emit("sync", timer);
+    });
+
     socket.on("startAllTimers", () => {
         Object.values(timers).forEach(timer => {
             if (timer.status === "stopped") {
