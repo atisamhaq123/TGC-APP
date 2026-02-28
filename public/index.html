@@ -48,7 +48,7 @@
         function addTimerCard(timer) {
             if (!timer.error) {
                 const div = document.createElement("div");
-                div.className = "col-lg-4 mb-3 col-sm-12";
+                div.className = "col-lg-4 mb-3 col-sm-12 timer_box";
 
                 const totalSeconds = timer.duration || 0;
                 const minutes = Math.floor(totalSeconds / 60);
@@ -145,7 +145,7 @@
             socket.emit("deleteTimer", id);
 
             // Remove from DOM
-            const cardColumn = buttonElement.closest(".col-md-4");
+            const cardColumn = buttonElement.closest(".timer_box");
             if (cardColumn) {
                 cardColumn.remove();
             }
