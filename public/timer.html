@@ -34,7 +34,7 @@ function updateUI(timer) {
     const ss = String(abs % 60).padStart(2,'0');
 
     document.getElementById("time").innerText = 
-        (seconds < 0 ? "-" : "") + mm + ":" + ss;
+        (seconds < 0 ? "" : "") + mm + ":" + ss;
 
     if (seconds < 0) {
         document.getElementById("time").classList.add("text-danger");
