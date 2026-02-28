@@ -27,7 +27,6 @@ function calculateRemaining(timer) {
     if (remaining <= 0 && timer.status === "running") {
         timer.status = "overtime";
         timer.overtime = true;
-        console.log("....")
     }
 
     return remaining;
@@ -105,6 +104,28 @@ io.on("connection", socket => {
         timer.overtime = false;
 
         io.to(id).emit("sync", timer);
+    });
+
+    socket.on("deleteTimer", (id) => {
+        const timer = timers[id];
+        if (!timer) return;
+
+        // Notify all clients in that room
+        io.to(id).emit("timerDeleted");
+
+        // Force disconnect sockets in that room
+        const room = io.sockets.adapter.rooms.get(id);
+        if (room) {
+            room.forEach(socketId => {
+                const clientSocket = io.sockets.sockets.get(socketId);
+                if (clientSocket) {
+                    clientSocket.leave(id);
+                }
+            });
+        }
+
+        // Remove from memory
+        delete timers[id];
     });
 
     socket.on("startAllTimers", () => {

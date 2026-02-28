@@ -44,6 +44,14 @@ function updateUI(timer) {
         document.getElementById("overtimeLabel").classList.add("d-none");
     }
 }
+
+socket.on("timerDeleted", () => {
+    document.body.innerHTML = `
+        <div class="text-center text-danger">
+            <h1>This timer has been deleted</h1>
+        </div>
+    `;
+});
 </script>
 
 </body>
