@@ -4,59 +4,59 @@
 <head>
     <title>Live Event View</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
-       <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="bg-black text-white p-4">
+<body class="text-white p-0">
+    <div class="view_background p-4">
+        <div class="container">
+            <h1 class="text-center mb-5">Projection View</h1>
+            <div id="timers" class="row"></div>
+        </div>
 
-    <div class="container">
-        <h1 class="text-center mb-5">Projection View</h1>
-        <div id="timers" class="row"></div>
-    </div>
+        <script src="/socket.io/socket.io.js"></script>
+        <script>
+            const socket = io();
+            const timers = new Map();
 
-    <script src="/socket.io/socket.io.js"></script>
-    <script>
-        const socket = io();
-        const timers = new Map();
+            socket.on("allTimers", (data) => {
+                data.forEach(timer => {
+                    timers.set(timer.id, timer);
+                    renderTimer(timer);
+                });
+            });
 
-        socket.on("allTimers", (data) => {
-            data.forEach(timer => {
+            socket.on("timerCreated", (timer) => {
                 timers.set(timer.id, timer);
                 renderTimer(timer);
             });
-        });
 
-        socket.on("timerCreated", (timer) => {
-            timers.set(timer.id, timer);
-            renderTimer(timer);
-        });
+            socket.on("timerUpdated", (timer) => {
+                timers.set(timer.id, timer);
+                updateTimer(timer);
+            });
 
-        socket.on("timerUpdated", (timer) => {
-            timers.set(timer.id, timer);
-            updateTimer(timer);
-        });
+            socket.on("timerTickGlobal", ({ id, remaining }) => {
+                const timer = timers.get(id);
+                if (!timer) return;
+                timer.remaining = remaining;
+                updateTimer(timer);
+            });
 
-        socket.on("timerTickGlobal", ({ id, remaining }) => {
-            const timer = timers.get(id);
-            if (!timer) return;
-            timer.remaining = remaining;
-            updateTimer(timer);
-        });
+            socket.on("timerDeletedGlobal", (id) => {
+                timers.delete(id);
+                const el = document.getElementById("timer-" + id);
+                if (el) el.remove();
+            });
 
-        socket.on("timerDeletedGlobal", (id) => {
-            timers.delete(id);
-            const el = document.getElementById("timer-" + id);
-            if (el) el.remove();
-        });
+            function renderTimer(timer) {
+                if (document.getElementById("timer-" + timer.id)) return;
 
-        function renderTimer(timer) {
-            if (document.getElementById("timer-" + timer.id)) return;
+                const col = document.createElement("div");
+                col.className = "col-lg-4 mb-4 text-center";
+                col.id = "timer-" + timer.id;
 
-            const col = document.createElement("div");
-            col.className = "col-lg-4 mb-4 text-center";
-            col.id = "timer-" + timer.id;
-
-            col.innerHTML = `
+                col.innerHTML = `
         <div class="border p-4 bg-dark timer_card">
             <img src="${timer.logoUrl}" height="160" class="mb-3 rounded-circle"/>
             <h3>${timer.title}</h3>
@@ -65,48 +65,49 @@
         </div>
     `;
 
-            document.getElementById("timers").appendChild(col);
-            updateTimer(timer);
-        }
-
-        function updateTimer(timer) {
-            const container = document.getElementById("timer-" + timer.id);
-            if (!container) return;
-
-            // Update title
-            const titleEl = container.querySelector("h3");
-            if (titleEl && titleEl.innerText !== timer.title) {
-                titleEl.innerText = timer.title;
+                document.getElementById("timers").appendChild(col);
+                updateTimer(timer);
             }
 
-            // Update logo
-            const imgEl = container.querySelector("img");
-            if (imgEl && imgEl.src !== timer.logoUrl) {
-                imgEl.src = timer.logoUrl;
+            function updateTimer(timer) {
+                const container = document.getElementById("timer-" + timer.id);
+                if (!container) return;
+
+                // Update title
+                const titleEl = container.querySelector("h3");
+                if (titleEl && titleEl.innerText !== timer.title) {
+                    titleEl.innerText = timer.title;
+                }
+
+                // Update logo
+                const imgEl = container.querySelector("img");
+                if (imgEl && imgEl.src !== timer.logoUrl) {
+                    imgEl.src = timer.logoUrl;
+                }
+
+                // Update time
+                const timeEl = container.querySelector(".time");
+                const overtimeEl = container.querySelector(".overtime");
+
+                const seconds = timer.remaining;
+                const abs = Math.abs(seconds);
+
+                const mm = String(Math.floor(abs / 60)).padStart(2, '0');
+                const ss = String(abs % 60).padStart(2, '0');
+
+                timeEl.innerText = mm + ":" + ss;
+
+                if (seconds < 0) {
+                    timeEl.classList.add("text-danger");
+                    overtimeEl.classList.remove("d-none");
+                } else {
+                    timeEl.classList.remove("text-danger");
+                    overtimeEl.classList.add("d-none");
+                }
             }
+        </script>
 
-            // Update time
-            const timeEl = container.querySelector(".time");
-            const overtimeEl = container.querySelector(".overtime");
-
-            const seconds = timer.remaining;
-            const abs = Math.abs(seconds);
-
-            const mm = String(Math.floor(abs / 60)).padStart(2, '0');
-            const ss = String(abs % 60).padStart(2, '0');
-
-            timeEl.innerText = mm + ":" + ss;
-
-            if (seconds < 0) {
-                timeEl.classList.add("text-danger");
-                overtimeEl.classList.remove("d-none");
-            } else {
-                timeEl.classList.remove("text-danger");
-                overtimeEl.classList.add("d-none");
-            }
-        }
-    </script>
-
+        </div>
 </body>
 
 </html>
