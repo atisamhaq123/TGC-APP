@@ -30,6 +30,13 @@
     <script src="/socket.io/socket.io.js"></script>
     <script>
         const socket = io();
+        socket.on("allTimers", (data) => {
+            document.getElementById("timers").innerHTML = "";
+
+            data.forEach(timer => {
+                addTimerCard(timer);
+            });
+        });
 
         async function createTimer() {
             const title = prompt("Timer Title:");

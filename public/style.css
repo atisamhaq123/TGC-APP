@@ -43,3 +43,8 @@
 .timer_page #overtimeLabel {
     font-size: 28px;
 }
+
+.timer_card {
+    min-height: 391px;
+    border-radius: 20%;
+}

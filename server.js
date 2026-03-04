@@ -13,6 +13,22 @@ app.use(express.json());
 const MAX_TIMERS = 6;
 let timers = {};
 
+function broadcastTimerUpdate(timer) {
+    io.emit("timerUpdated", {
+        ...timer,
+        remaining: calculateRemaining(timer)
+    });
+}
+
+function broadcastTimerCreated(timer) {
+    io.emit("timerCreated", timer);
+}
+
+function broadcastTimerDeleted(id) {
+    io.emit("timerDeletedGlobal", id);
+}
+
+
 function calculateRemaining(timer) {
     if (timer.status !== "running" && timer.status !== "overtime") {
         return timer.remaining;
@@ -37,6 +53,13 @@ setInterval(() => {
         if (timer.status === "running" || timer.status === "overtime") {
             const remaining = calculateRemaining(timer);
             io.to(timer.id).emit("tick", { ...timer, remaining });
+
+            io.emit("timerTickGlobal", {
+                id: timer.id,
+                remaining,
+                status: timer.status
+            });
+            broadcastTimerUpdate(timer);
         }
     });
 }, 1000);
@@ -62,10 +85,16 @@ app.post("/create-timer", (req, res) => {
         overtime: false
     };
 
+    broadcastTimerCreated(timers[id]);
     res.json(timers[id]);
 });
 
 io.on("connection", socket => {
+
+    socket.emit("allTimers", Object.values(timers).map(t => ({
+        ...t,
+        remaining: calculateRemaining(t)
+    })));
 
     socket.on("joinTimer", timerId => {
         socket.join(timerId);
@@ -81,6 +110,7 @@ io.on("connection", socket => {
         timer.startedAt = Date.now();
         timer.status = "running";
         io.to(id).emit("sync", timer);
+        broadcastTimerUpdate(timer);
     });
 
     socket.on("stopTimer", id => {
@@ -92,6 +122,7 @@ io.on("connection", socket => {
         timer.startedAt = null;
 
         io.to(id).emit("sync", timer);
+        broadcastTimerUpdate(timer);
     });
 
     socket.on("resetTimer", id => {
@@ -104,6 +135,7 @@ io.on("connection", socket => {
         timer.overtime = false;
 
         io.to(id).emit("sync", timer);
+        broadcastTimerUpdate(timer);
     });
 
     socket.on("setTimer", ({ id, minutes, seconds }) => {
@@ -123,28 +155,18 @@ io.on("connection", socket => {
         timer.overtime = false;
 
         io.to(id).emit("sync", timer);
+        broadcastTimerUpdate(timer);
     });
 
     socket.on("deleteTimer", (id) => {
         const timer = timers[id];
         if (!timer) return;
 
-        // Notify all clients in that room
         io.to(id).emit("timerDeleted");
 
-        // Force disconnect sockets in that room
-        const room = io.sockets.adapter.rooms.get(id);
-        if (room) {
-            room.forEach(socketId => {
-                const clientSocket = io.sockets.sockets.get(socketId);
-                if (clientSocket) {
-                    clientSocket.leave(id);
-                }
-            });
-        }
-
-        // Remove from memory
         delete timers[id];
+
+        broadcastTimerDeleted(id);
     });
 
     socket.on("updateTimerMeta", ({ id, title, logoUrl }) => {
@@ -161,6 +183,7 @@ io.on("connection", socket => {
 
         // Sync to all viewers
         io.to(id).emit("sync", timer);
+        broadcastTimerUpdate(timer);
     });
 
     socket.on("startAllTimers", () => {
@@ -169,6 +192,7 @@ io.on("connection", socket => {
                 timer.startedAt = Date.now();
                 timer.status = "running";
                 io.to(timer.id).emit("sync", timer);
+                broadcastTimerUpdate(timer);
             }
         });
     });
@@ -180,6 +204,7 @@ io.on("connection", socket => {
                 timer.status = "stopped";
                 timer.startedAt = null;
                 io.to(timer.id).emit("sync", timer);
+                broadcastTimerUpdate(timer);
             }
         });
     });
@@ -191,8 +216,23 @@ io.on("connection", socket => {
             timer.startedAt = null;
             timer.overtime = false;
             io.to(timer.id).emit("sync", timer);
+            broadcastTimerUpdate(timer);
         });
     });
 });
 
+function broadcastTimerUpdate(timer) {
+    io.emit("timerUpdated", {
+        ...timer,
+        remaining: calculateRemaining(timer)
+    });
+}
+
+function broadcastTimerCreated(timer) {
+    io.emit("timerCreated", timer);
+}
+
+function broadcastTimerDeleted(id) {
+    io.emit("timerDeletedGlobal", id);
+}
 server.listen(3000, () => console.log("Server running on port 3000"));
