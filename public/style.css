@@ -1,8 +1,8 @@
 .view_background {
     min-height: 100vh;
-    background: url('img/back.jpg');
-    background-position: center;
+    background: url('https://cdn.pixabay.com/photo/2019/08/14/20/54/mobile-video-game-vector-background-4406706_1280.png');
     background-size: cover;
+    background-position: bottom;
 }
 
 .logo {
@@ -11,6 +11,7 @@
     border-radius: 50%;
 
 }
+
 
 .shadow {
     box-shadow: 0 0 25px rgba(111, 66, 193, 0.35) !important
@@ -51,7 +52,38 @@
     font-size: 28px;
 }
 
+.overtime {
+    background: white;
+    display: inline-block;
+    padding: 4px;
+    border-radius: 30%;
+}
+
 .timer_card {
+    position: relative;
     min-height: 391px;
     border-radius: 20%;
+    overflow: hidden; /* Important */
+}
+
+.timer_card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: url('https://img.freepik.com/free-vector/pixel-rain-abstract-background_23-2148370435.jpg?semt=ais_user_personalization&w=740&q=80');
+    background-size: cover;
+    background-position: center;
+    filter: blur(3px); /* Adjust blur strength */
+    transform: scale(1.1); /* Prevent blur edges from showing */
+    z-index: 0;
+}
+
+.timer_card > * {
+    position: relative;
+    z-index: 1;
+}
+
+.time_text {
+    font-weight: 600;
+   -webkit-text-stroke: 1px white;
 }
