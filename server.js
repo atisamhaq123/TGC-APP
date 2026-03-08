@@ -6,6 +6,10 @@ const { v4: uuidv4 } = require("uuid");
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+const multer = require("multer");
+const path = require("path");
+const fs = require("fs");
+const upload = multer({ dest: "uploads/" });
 
 app.use(express.static("public"));
 app.use(express.json());
@@ -88,6 +92,33 @@ app.post("/create-timer", (req, res) => {
     broadcastTimerCreated(timers[id]);
     res.json(timers[id]);
 });
+
+// upload
+app.post("/upload-background", upload.single("background"), (req, res) => {
+
+    const newPath = path.join(__dirname, "public/img", "time.jpg");
+
+    fs.renameSync(req.file.path, newPath);
+
+    res.json({
+        success: true,
+        url: "img/time.jpg"
+    });
+});
+
+// upload
+app.post("/upload-background-page", upload.single("background"), (req, res) => {
+
+    const newPath = path.join(__dirname, "public/img", "page.jpg");
+
+    fs.renameSync(req.file.path, newPath);
+
+    res.json({
+        success: true,
+        url: "img/page.jpg"
+    });
+});
+
 
 io.on("connection", socket => {
 

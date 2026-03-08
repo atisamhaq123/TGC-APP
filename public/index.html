@@ -20,6 +20,16 @@
                 <button class="btn btn-warning m-1" onclick="stopAll()">Stop All</button>
                 <button class="btn btn-danger m-1" onclick="resetAll()">Reset All</button>
                 <button class="btn btn-primary" onclick="createTimer()">Add timer</button>
+                <input type="file" id="bgUpload" accept="image/*" style="display:none" onchange="uploadBackground()">
+                <input type="file" id="bgUpload1" accept="image/*" style="display:none"
+                    onchange="uploadBackgroundPage()">
+
+                <button class="btn btn-info m-1" onclick="document.getElementById('bgUpload').click()">
+                    Upload Timer Background
+                </button>
+                <button class="btn btn-info m-1" style="background: #50eb73 !important;" onclick="document.getElementById('bgUpload1').click()">
+                    Upload Page Background
+                </button>
             </div>
         </div>
 
@@ -226,6 +236,51 @@
         function startAll() { socket.emit("startAllTimers"); }
         function stopAll() { socket.emit("stopAllTimers"); }
         function resetAll() { socket.emit("resetAllTimers"); }
+
+        async function uploadBackground() {
+
+            const input = document.getElementById("bgUpload");
+            const file = input.files[0];
+
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("background", file);
+
+            const res = await fetch("/upload-background", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+
+            if (data.success) {
+                alert("Timers Background updated! Refresh projection view.");
+                input.value = ""; 
+            }
+        }
+
+        async function uploadBackgroundPage() {
+
+            const input = document.getElementById("bgUpload1");
+            const file = input.files[0];
+
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("background", file);
+
+            const res = await fetch("/upload-background-page", {
+                method: "POST",
+                body: formData
+            });
+
+            const data = await res.json();
+            if (data.success) {
+                alert("Page background updated! Refresh projection view.");
+                input.value = ""; 
+            }
+        }
 
     </script>
 

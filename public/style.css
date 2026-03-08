@@ -1,6 +1,6 @@
 .view_background {
     min-height: 100vh;
-    background: url('https://cdn.pixabay.com/photo/2019/08/14/20/54/mobile-video-game-vector-background-4406706_1280.png');
+    background: url('img/page.jpg');
     background-size: cover;
     background-position: bottom;
 }
@@ -70,10 +70,10 @@
     content: "";
     position: absolute;
     inset: 0;
-    background: url('https://img.freepik.com/free-vector/pixel-rain-abstract-background_23-2148370435.jpg?semt=ais_user_personalization&w=740&q=80');
+    background: url('img/time.jpg');
     background-size: cover;
     background-position: center;
-    filter: blur(3px); /* Adjust blur strength */
+    
     transform: scale(1.1); /* Prevent blur edges from showing */
     z-index: 0;
 }
