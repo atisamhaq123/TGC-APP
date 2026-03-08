@@ -119,6 +119,37 @@ app.post("/upload-background-page", upload.single("background"), (req, res) => {
     });
 });
 
+// upload logo
+app.post("/upload-logo/:id", upload.single("logo"), (req, res) => {
+
+    const id = req.params.id;
+
+    if (!timers[id]) {
+        return res.status(404).json({ error: "Timer not found" });
+    }
+
+    const logoDir = path.join(__dirname, "public/img/logos");
+
+    if (!fs.existsSync(logoDir)) {
+        fs.mkdirSync(logoDir, { recursive: true });
+    }
+
+    const newPath = path.join(logoDir, `${id}.jpg`);
+
+    fs.renameSync(req.file.path, newPath);
+
+    const logoUrl = `/img/logos/${id}.jpg`;
+
+    timers[id].logoUrl = logoUrl;
+
+    broadcastTimerUpdate(timers[id]);
+
+    res.json({
+        success: true,
+        logoUrl
+    });
+});
+
 
 io.on("connection", socket => {
 

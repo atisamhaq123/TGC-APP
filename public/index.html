@@ -91,10 +91,16 @@
                             Edit Title
                         </button>
 
-                        <button class="btn btn-outline-light btn-sm m-1"
-                            onclick="editLogo('${timer.id}')">
-                            Edit Logo
-                        </button>
+                        <input type="file"
+id="logoUpload-${timer.id}"
+accept="image/*"
+style="display:none"
+onchange="uploadLogo('${timer.id}')">
+
+<button class="btn btn-outline-light btn-sm m-1"
+onclick="document.getElementById('logoUpload-${timer.id}').click()">
+Upload Logo
+</button>
                     </div>
 
                     <p>URL: <a class="url" target="_blank" href="/timer.html?id=${timer.id}">Open <svg width="48" height="48" viewBox="0 0 24 24" fill="none"
@@ -218,21 +224,45 @@
             document.getElementById(`title-${id}`).innerText = newTitle.trim();
         }
 
-        function editLogo(id) {
-            const currentLogo = document.getElementById(`logo-${id}`).src;
-            const newLogo = prompt("Enter new logo image URL:", currentLogo);
+        // function editLogo(id) {
+        //     const currentLogo = document.getElementById(`logo-${id}`).src;
+        //     const newLogo = prompt("Enter new logo image URL:", currentLogo);
 
-            if (!newLogo || newLogo.trim() === "") return;
+        //     if (!newLogo || newLogo.trim() === "") return;
 
-            socket.emit("updateTimerMeta", {
-                id,
-                logoUrl: newLogo.trim()
-            });
+        //     socket.emit("updateTimerMeta", {
+        //         id,
+        //         logoUrl: newLogo.trim()
+        //     });
 
-            // Update immediately in admin UI
-            document.getElementById(`logo-${id}`).src = newLogo.trim();
-        }
+        //     // Update immediately in admin UI
+        //     document.getElementById(`logo-${id}`).src = newLogo.trim();
+        // }
+        async function uploadLogo(id) {
 
+    const input = document.getElementById(`logoUpload-${id}`);
+    const file = input.files[0];
+
+    if (!file) return;
+
+    const formData = new FormData();
+    formData.append("logo", file);
+
+    const res = await fetch(`/upload-logo/${id}`, {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+
+        document.getElementById(`logo-${id}`).src =
+            data.logoUrl + "?t=" + Date.now();
+
+        input.value = "";
+    }
+}
         function startAll() { socket.emit("startAllTimers"); }
         function stopAll() { socket.emit("stopAllTimers"); }
         function resetAll() { socket.emit("resetAllTimers"); }
