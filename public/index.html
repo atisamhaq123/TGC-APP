@@ -27,8 +27,12 @@
                 <button class="btn btn-info m-1" onclick="document.getElementById('bgUpload').click()">
                     Upload Timer Background
                 </button>
-                <button class="btn btn-info m-1" style="background: #50eb73 !important;" onclick="document.getElementById('bgUpload1').click()">
+                <button class="btn btn-info m-1" style="background: #50eb73 !important;"
+                    onclick="document.getElementById('bgUpload1').click()">
                     Upload Page Background
+                </button>
+                <button class="btn btn-outline-light m-1" onclick="editProjectionTitle()">
+                    Edit Projection Title
                 </button>
             </div>
         </div>
@@ -240,29 +244,29 @@ Upload Logo
         // }
         async function uploadLogo(id) {
 
-    const input = document.getElementById(`logoUpload-${id}`);
-    const file = input.files[0];
+            const input = document.getElementById(`logoUpload-${id}`);
+            const file = input.files[0];
 
-    if (!file) return;
+            if (!file) return;
 
-    const formData = new FormData();
-    formData.append("logo", file);
+            const formData = new FormData();
+            formData.append("logo", file);
 
-    const res = await fetch(`/upload-logo/${id}`, {
-        method: "POST",
-        body: formData
-    });
+            const res = await fetch(`/upload-logo/${id}`, {
+                method: "POST",
+                body: formData
+            });
 
-    const data = await res.json();
+            const data = await res.json();
 
-    if (data.success) {
+            if (data.success) {
 
-        document.getElementById(`logo-${id}`).src =
-            data.logoUrl + "?t=" + Date.now();
+                document.getElementById(`logo-${id}`).src =
+                    data.logoUrl + "?t=" + Date.now();
 
-        input.value = "";
-    }
-}
+                input.value = "";
+            }
+        }
         function startAll() { socket.emit("startAllTimers"); }
         function stopAll() { socket.emit("stopAllTimers"); }
         function resetAll() { socket.emit("resetAllTimers"); }
@@ -286,7 +290,7 @@ Upload Logo
 
             if (data.success) {
                 alert("Timers Background updated! Refresh projection view.");
-                input.value = ""; 
+                input.value = "";
             }
         }
 
@@ -308,10 +312,26 @@ Upload Logo
             const data = await res.json();
             if (data.success) {
                 alert("Page background updated! Refresh projection view.");
-                input.value = ""; 
+                input.value = "";
             }
         }
 
+        async function editProjectionTitle() {
+
+            const newTitle = prompt("Enter projection title");
+
+            if (!newTitle || newTitle.trim() === "") return;
+
+            await fetch("/projection-title", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ title: newTitle.trim() })
+            });
+
+            alert("Projection title updated");
+        }
     </script>
 
 </body>

@@ -7,8 +7,9 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 const multer = require("multer");
-const path = require("path");
 const fs = require("fs");
+const path = require("path");
+const configPath = path.join(__dirname, "config.json");
 const upload = multer({ dest: "uploads/" });
 
 app.use(express.static("public"));
@@ -150,6 +151,33 @@ app.post("/upload-logo/:id", upload.single("logo"), (req, res) => {
     });
 });
 
+app.get("/projection-title", (req, res) => {
+
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+
+    res.json({
+        title: config.projectionTitle
+    });
+
+});
+
+app.post("/projection-title", (req, res) => {
+
+    const { title } = req.body;
+
+    if (!title || title.trim() === "") {
+        return res.status(400).json({ error: "Invalid title" });
+    }
+
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+
+    config.projectionTitle = title.trim();
+
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
+
+    res.json({ success: true });
+
+});
 
 io.on("connection", socket => {
 
