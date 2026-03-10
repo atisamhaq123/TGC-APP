@@ -11,9 +11,20 @@ const fs = require("fs");
 const path = require("path");
 const configPath = path.join(__dirname, "config.json");
 const upload = multer({ dest: "uploads/" });
+const session = require("express-session");
+const accConfig = fs.readFileSync("account.config", "utf8");
+const ADMIN_USERNAME = accConfig.match(/username=(.*)/)[1].trim();
+const ADMIN_PASSWORD = accConfig.match(/password=(.*)/)[1].trim();
 
 app.use(express.static("public"));
+app.use(express.urlencoded({ extended: true })); // parses form data
 app.use(express.json());
+
+app.use(session({
+    secret: "timer-secret",    // change to any secret
+    resave: false,
+    saveUninitialized: false
+}));
 
 const MAX_TIMERS = 6;
 let timers = {};
@@ -68,6 +79,43 @@ setInterval(() => {
         }
     });
 }, 1000);
+
+// login
+app.get("/login", (req, res) => {
+    if (req.session.loggedIn) return res.redirect("/index.html");
+    res.sendFile(path.join(__dirname, "public/login.html"));
+});
+
+app.post("/login", (req, res) => {
+    const { username, password } = req.body;
+
+    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+        req.session.loggedIn = true;
+        return res.redirect("/index.html");
+    }
+
+    res.send("Invalid login");
+});
+
+app.get("/logout", (req, res) => {
+    req.session.destroy(() => {
+        res.redirect("/login");
+    });
+});
+
+function requireLogin(req, res, next) {
+    if (!req.session.loggedIn) return res.redirect("/login");
+    next();
+}
+
+// Protect index.html and root
+app.get("/index.html", requireLogin, (req, res) => {
+    res.sendFile(path.join(__dirname, "private/index.html")); // <-- private folder
+});
+
+app.get("/", requireLogin, (req, res) => {
+    res.sendFile(path.join(__dirname, "private/index.html")); // <-- root redirect
+});
 
 // Create Timer
 app.post("/create-timer", (req, res) => {

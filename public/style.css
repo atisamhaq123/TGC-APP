@@ -87,3 +87,15 @@
     font-weight: 600;
    -webkit-text-stroke: 1px white;
 }
+
+@media(max-width: 576px){
+    .admin_login .btn,
+    .admin_login .form-control  {
+        font-size: 30px !important;
+    }
+
+    h3 {
+        font-size: 40px !important;
+    }
+
+}
