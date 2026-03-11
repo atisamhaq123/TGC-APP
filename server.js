@@ -87,15 +87,20 @@ app.get("/login", (req, res) => {
 });
 
 app.post("/login", (req, res) => {
+
     const { username, password } = req.body;
 
-    if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+    const creds = getCredentials();
+
+    if (username === creds.username && password === creds.password) {
         req.session.loggedIn = true;
         return res.redirect("/index.html");
     }
 
     res.send("Invalid login");
+
 });
+
 
 app.get("/logout", (req, res) => {
     req.session.destroy(() => {
@@ -116,6 +121,43 @@ app.get("/index.html", requireLogin, (req, res) => {
 app.get("/", requireLogin, (req, res) => {
     res.sendFile(path.join(__dirname, "private/index.html")); // <-- root redirect
 });
+
+function getCredentials() {
+
+    const accConfig = fs.readFileSync("account.config", "utf8");
+
+    const username = accConfig.match(/username=(.*)/)[1].trim();
+    const password = accConfig.match(/password=(.*)/)[1].trim();
+
+    return { username, password };
+}
+
+
+// Change credentials page
+app.get("/change-credentials", requireLogin, (req, res) => {
+    res.sendFile(path.join(__dirname, "private/change-credentials.html"));
+});
+
+// Handle credential update
+app.post("/change-credentials", requireLogin, (req, res) => {
+
+    const { username, password } = req.body;
+
+    const newConfig =
+`username=${username.trim()}
+password=${password.trim()}
+`;
+
+    fs.writeFileSync("account.config", newConfig);
+
+     // logout user after changing credentials
+    req.session.destroy(() => {
+        res.redirect("/login");
+    });
+
+});
+
+
 
 // Create Timer
 app.post("/create-timer", (req, res) => {
