@@ -99,3 +99,9 @@
     }
 
 }
+
+@media (min-width: 1200px) {
+    #projectionTitle {
+        font-size: 5.5rem;
+    }
+}
