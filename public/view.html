@@ -10,7 +10,7 @@
 <body class="bg-dark text-white p-0">
     <div class="view_background p-4">
         <div class="container">
-            <h1 id="projectionTitle" class="text-center mb-5"></h1>
+            <p id="projectionTitle" class="text-center mb-5" style="font-size: 5.5rem"></p>
             <div id="timers" class="row"></div>
         </div>
 
@@ -57,7 +57,7 @@
                 col.id = "timer-" + timer.id;
 
                 col.innerHTML = `
-                    <div class="border p-4 bg-dark timer_card">
+                    <div class="border p-4 bg-dark timer_card" style="background-image:url('${timerBackground}')">
                         <img src="${timer.logoUrl}" height="160" width="160" class="mb-3"/>
                         <h3 style="height: 135px">${timer.title}</h3>
                         <h1 class="display-4 time time_text mt-3">00:00</h1>
@@ -114,6 +114,31 @@
                 document.getElementById("projectionTitle").innerText = data.title;
             }
 
+            let timerBackground = "";
+            let pageBackground = "";
+
+            async function loadBackground() {
+                const res = await fetch("/timer-background");
+                const data = await res.json();
+
+                if (data.background) {
+                    timerBackground = `/img/${data.background}`;
+                }
+            }
+            async function loadPageBackground() {
+
+                const res = await fetch("/page-background");
+                const data = await res.json();
+
+                if (data.background) {
+
+                    pageBackground = `/img/${data.background}`;
+                    const el = document.getElementsByClassName("view_background")[0];
+                    el.style.backgroundImage = `url('${pageBackground}')`;
+                }
+            }
+            loadBackground();
+            loadPageBackground();
             loadProjectionTitle();
         </script>
 

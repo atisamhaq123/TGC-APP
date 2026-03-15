@@ -185,16 +185,45 @@ app.post("/create-timer", (req, res) => {
 });
 
 // upload
-app.post("/upload-background", upload.single("background"), (req, res) => {
+app.post("/upload-background-page", upload.single("background"), (req, res) => {
 
-    const newPath = path.join(__dirname, "public/img", "time.jpg");
+    const ext = path.extname(req.file.originalname) || ".jpg";
+    const fileName = `page_${Date.now()}${ext}`;
+
+    const imgDir = path.join(__dirname, "public/img");
+
+    if (!fs.existsSync(imgDir)) {
+        fs.mkdirSync(imgDir, { recursive: true });
+    }
+
+    const newPath = path.join(imgDir, fileName);
 
     fs.renameSync(req.file.path, newPath);
 
+    // read config
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+
+    // save filename
+    config.pageBackground = fileName;
+
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
+
     res.json({
         success: true,
-        url: "img/time.jpg"
+        file: fileName
     });
+
+});
+
+// timer background
+app.get("/timer-background", (req, res) => {
+
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+
+    res.json({
+        background: config.timerBackground || null
+    });
+
 });
 
 // upload
@@ -208,6 +237,16 @@ app.post("/upload-background-page", upload.single("background"), (req, res) => {
         success: true,
         url: "img/page.jpg"
     });
+});
+
+app.get("/page-background", (req, res) => {
+
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+
+    res.json({
+        background: config.pageBackground || null
+    });
+
 });
 
 // upload logo

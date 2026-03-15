@@ -1,6 +1,5 @@
 .view_background {
     min-height: 100vh;
-    background: url('img/page.jpg');
     background-size: cover;
     background-position: bottom;
 }
@@ -64,23 +63,8 @@
     min-height: 391px;
     border-radius: 20%;
     overflow: hidden; /* Important */
-}
-
-.timer_card::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: url('img/time.jpg');
     background-size: cover;
     background-position: center;
-    
-    transform: scale(1.1); /* Prevent blur edges from showing */
-    z-index: 0;
-}
-
-.timer_card > * {
-    position: relative;
-    z-index: 1;
 }
 
 .time_text {
