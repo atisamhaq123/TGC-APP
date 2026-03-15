@@ -226,17 +226,34 @@ app.get("/timer-background", (req, res) => {
 
 });
 
-// upload
-app.post("/upload-background-page", upload.single("background"), (req, res) => {
+app.post("/upload-timer-background", upload.single("background"), (req, res) => {
 
-    const newPath = path.join(__dirname, "public/img", "page.jpg");
+    const ext = path.extname(req.file.originalname) || ".jpg";
+    const fileName = `timer_${Date.now()}${ext}`;
+
+    const imgDir = path.join(__dirname, "public/img");
+
+    if (!fs.existsSync(imgDir)) {
+        fs.mkdirSync(imgDir, { recursive: true });
+    }
+
+    const newPath = path.join(imgDir, fileName);
 
     fs.renameSync(req.file.path, newPath);
 
+    // read config
+    const config = JSON.parse(fs.readFileSync(configPath, "utf8"));
+
+    // save filename
+    config.timerBackground = fileName;
+
+    fs.writeFileSync(configPath, JSON.stringify(config, null, 2));
+
     res.json({
         success: true,
-        url: "img/page.jpg"
+        file: fileName
     });
+
 });
 
 app.get("/page-background", (req, res) => {

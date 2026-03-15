@@ -292,7 +292,7 @@ Upload Logo
             const formData = new FormData();
             formData.append("background", file);
 
-            const res = await fetch("/upload-background", {
+            const res = await fetch("/upload-timer-background", {
                 method: "POST",
                 body: formData
             });
